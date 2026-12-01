@@ -1145,7 +1145,6 @@
             '<button class="st-btn" data-act="empty-trash">' + ic('trash', 16) + ' 清空回收站</button>' +
             '<button class="st-btn" data-act="open-monitor">' + ic('activity', 16) + ' 系统监视器</button>' +
             '<button class="st-btn danger" data-act="reset">' + ic('refresh', 16) + ' 恢复初始状态</button>' +
-'<button class="st-btn danger" data-act="reinstall">' + ic('reboot', 16) + ' 重新安装系统</button>' +
           '</div><div class="st-hint">「恢复初始状态」会重置文件系统、主题与壁纸，但不会清除浏览器中的其他网站数据。</div></div>';
       } else if (section === 'shortcuts') {
         var sc = [['Super / 点击「活动」', '打开应用概览'], ['Esc', '关闭概览、菜单与对话框'],
@@ -1185,10 +1184,6 @@
       });
       else if (b.dataset.act === 'open-monitor') L.OS.openApp('monitor');
       else if (b.dataset.act === 'about-app') L.OS.openApp('about');
-else if (b.dataset.act === 'reinstall') {
-  if (L.Installer) L.Installer.open();
-  else L.OS.notify('安装程序不可用', 'js/installer.js 没有加载', 'alert');
-}
       else if (b.dataset.act === 'reset') L.OS.confirm('恢复初始状态',
         '将重置虚拟文件系统、主题、壁纸与界面选项。你创建的文件和便签将无法恢复，确定继续吗？').then(function (ok) {
         if (ok) { FS.reset(); L.OS.resetState(); L.OS.notify('已恢复初始状态', '系统现在是全新的', 'check'); }

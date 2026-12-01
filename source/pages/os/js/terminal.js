@@ -66,7 +66,6 @@
     ping: 'ping [主机]  — 用真实 HTTP 探测测量往返耗时（浏览器没有 ICMP）',
     curl: 'curl [-I] <url>  — 真实发起一次 HTTP 请求并打印状态与耗时',
     vim: 'vim [文件]  — 全屏模态编辑器（i 插入、Esc 退出插入、:w 保存、:q 退出）',
-    reinstall: 'reinstall [应用id]  — 打开系统安装向导；带应用 id 时只重装该应用',
     help: 'help  — 显示所有可用命令', exit: 'exit  — 关闭终端窗口'
   };
 
@@ -104,7 +103,7 @@
     whoami: function () { return FS.USER; },
     hostname: function () { return FS.HOST; },
     id: function () { return 'uid=1000(' + FS.USER + ') gid=1000(' + FS.USER + ') groups=1000(' + FS.USER + '),27(sudo),100(users)'; },
-    groups: function () { return FS.USER + ' users audio video plugdev'; },
+    groups: function () { return FS.USER + ' sudo users audio video plugdev'; },
     date: function () { return new Date().toLocaleString('zh-CN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CST'; },
     uptime: function () {
       var s = Math.floor((Date.now() - (L.OS && L.OS.bootTime || Date.now() - 3487000)) / 1000);
@@ -435,42 +434,6 @@ rm: function (a, x) {
       if (a[0] === 'install') return C.y('正在读取软件包列表... 完成') + '\n' + C.d('演示系统不安装真实软件包，但你的好奇心值得一个 A+。');
       return '用法: apt update | apt list | apt install <包名>   ' + C.d('（模拟）');
     },
-reinstall: function (a) {
-  if (a.length) {
-    var id = a[0];
-    if (!L.Store || !L.Store.META || !L.Store.META[id]) {
-      return C.r('reinstall: 应用市场里没有 "' + id + '"') + '\n' +
-        C.d('可用：' + Object.keys(L.Store && L.Store.META || {}).join(' '));
-    }
-    if (L.Store.BUILTIN && L.Store.BUILTIN.indexOf(id) >= 0) {
-      return C.y('reinstall: ' + id + ' 是系统自带应用，无需重装') +
-        C.d('（想重装整个系统，直接运行 reinstall）');
-    }
-    return {
-      text: C.y('正在重新安装 ' + id + ' …'),
-      lazy: function () {
-        return L.Store.remove(id).then(function () {
-          return L.Store.install(id);
-        }).then(function () {
-          return C.g('✓ ' + id + ' 已重新安装');
-        }, function (e) {
-          return C.r('reinstall: ' + (e && e.message || e));
-        });
-      }
-    };
-  }
-  return {
-    text: C.y('正在启动安装程序…') + '\n' +
-      C.d('提示：安装会清空整个虚拟文件系统与已安装应用。'),
-    action: function () {
-      if (!L.Installer) {
-        L.OS.notify('安装程序不可用', 'js/installer.js 没有加载', 'alert');
-        return;
-      }
-      L.Installer.open();
-    }
-  };
-},s
     sudo: function (a) {
       if (a.join(' ').indexOf('rm -rf /') >= 0) return C.r('拒绝执行。') + '\n' + C.d('LumenOS 安全模块已记录此次尝试，并向 /var/log/syslog 写了一条笔记。');
       return C.r('user 不在 sudoers 文件中。此事将被报告。') + '\n' + C.d('提示：这是一台演示系统，你本来就拥有全部权限 :)');
