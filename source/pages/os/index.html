@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>LumenOS — 浏览器中的 Linux 桌面</title>
+<link rel="stylesheet" href="css/codicons.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-dark wallpaper-aurora">
+
+<!-- ============ 开机画面 ============ -->
+<div id="boot">
+  <div class="boot-center">
+    <div class="boot-logo">
+      <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+        <defs><linearGradient id="bootGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#8b7cff"/><stop offset="1" stop-color="#4bd6c0"/>
+        </linearGradient></defs>
+        <path d="M32 4 56 18v28L32 60 8 46V18z" fill="none" stroke="url(#bootGrad)" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M32 18 44 25v14L32 46 20 39V25z" fill="url(#bootGrad)" opacity=".85"/>
+        <circle cx="32" cy="32" r="4.5" fill="#0b0d14"/>
+      </svg>
+    </div>
+    <div class="boot-name">Lumen<span>OS</span></div>
+    <div class="boot-sub">GNU/Linux · 6.8.0-lumen · Web Desktop Environment</div>
+    <div class="boot-progress"><i id="boot-bar"></i></div>
+  </div>
+  <div class="boot-log" id="boot-log"></div>
+  <div class="boot-foot">LumenOS 1.0 "Aurora" &nbsp;·&nbsp; 基于 Linux 设计语言构建的前端桌面环境</div>
+</div>
+
+<!-- ============ 锁屏 ============ -->
+<div id="lockscreen" class="hidden">
+  <div class="lock-wall"></div>
+  <div class="lock-time" id="lock-time">21:29</div>
+  <div class="lock-date" id="lock-date">11月12日 星期四</div>
+  <div class="lock-user">
+    <div class="lock-avatar" id="icon-lock-avatar"></div>
+    <div class="lock-username">user</div>
+    <button class="lock-btn" id="unlock-btn">点击解锁</button>
+    <div class="lock-hint">按 Enter 或点击任意处继续</div>
+  </div>
+  <div class="lock-bottom" id="icon-lock-power"></div>
+</div>
+
+<!-- ============ 关机画面 ============ -->
+<div id="shutdown-screen" class="hidden">
+  <div class="shutdown-inner" id="icon-shutdown"></div>
+  <div class="shutdown-text" id="shutdown-text">正在关机…</div>
+</div>
+
+<!-- ============ 桌面 ============ -->
+<main id="desktop" class="hidden">
+  <div id="wallpaper"></div>
+  <div id="wallpaper-grid"></div>
+
+  <!-- 桌面图标 -->
+  <div id="desktop-icons"></div>
+
+  <!-- 桌面小组件 -->
+  <aside id="desk-widget">
+    <div class="dw-head">
+      <span class="dw-logo" id="dw-logo"></span>
+      <div class="dw-title"><b>LumenOS 1.0</b><span>Aurora · Linux 6.8.0</span></div>
+    </div>
+    <div class="dw-time" id="dw-time">06:13</div>
+    <div class="dw-date" id="dw-date">11月13日 星期五</div>
+    <div class="dw-actions">
+      <button data-app="terminal"><span class="dw-ic" data-ic="terminal"></span>终端</button>
+      <button data-app="files"><span class="dw-ic" data-ic="folder"></span>文件</button>
+      <button data-app="settings"><span class="dw-ic" data-ic="settings"></span>设置</button>
+    </div>
+  </aside>
+
+  <!-- 窗口层 -->
+  <div id="windows-layer"></div>
+
+  <!-- 顶栏 -->
+  <header id="topbar">
+    <div class="topbar-left">
+      <button class="top-activities" id="btn-activities"><span id="icon-act"></span><span>活动</span></button>
+      <div class="top-workspaces" id="workspaces"></div>
+    </div>
+    <button class="top-clock" id="btn-clock"><span id="clock-text"></span></button>
+    <div class="topbar-right">
+      <button class="top-status" id="btn-status" aria-label="快速设置">
+        <span id="icon-net"></span><span id="icon-vol"></span><span id="icon-bat"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dock -->
+  <div id="dock-wrap"><div id="dock"></div></div>
+
+  <!-- 应用概览 -->
+  <div id="overview" class="hidden">
+    <div class="ov-search-wrap">
+      <span id="icon-search"></span>
+      <input id="ov-search" type="text" placeholder="搜索应用、文件或设置…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="ov-running" id="ov-running"></div>
+    <div class="ov-label">全部应用</div>
+    <div class="ov-grid" id="ov-grid"></div>
+    <div class="ov-hint">输入名称筛选 · Enter 启动 · 点击窗口缩略图切换</div>
+  </div>
+
+  <!-- 快速设置 -->
+  <aside id="quick-settings" class="panel hidden">
+    <div class="qs-head">
+      <div class="qs-avatar" id="icon-qs-avatar"></div>
+      <div><div class="qs-name">user</div><div class="qs-host">user@lumen</div></div>
+      <div class="qs-battery">86%</div>
+    </div>
+    <div class="qs-sliders">
+      <div class="qs-slider-row"><span id="icon-qs-vol"></span><input type="range" id="qs-volume" min="0" max="100" value="62"></div>
+      <div class="qs-slider-row"><span id="icon-qs-sun"></span><input type="range" id="qs-brightness" min="30" max="100" value="100"></div>
+    </div>
+    <div class="qs-toggles" id="qs-toggles"></div>
+    <div class="qs-divider"></div>
+    <div class="qs-actions">
+      <button data-action="settings"><span id="icon-qs-settings"></span>系统设置</button>
+      <button data-action="lock"><span id="icon-qs-lock"></span>锁定屏幕</button>
+      <button data-action="logout"><span id="icon-qs-logout"></span>注销</button>
+    </div>
+    <div class="qs-actions qs-power">
+      <button data-action="reboot"><span id="icon-qs-reboot"></span>重启</button>
+      <button data-action="shutdown"><span id="icon-qs-power"></span>关机</button>
+    </div>
+  </aside>
+
+  <!-- 日历 / 通知 -->
+  <aside id="calendar-panel" class="panel hidden">
+    <div class="cal-date" id="cal-date"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-divider"></div>
+    <div class="cal-title">通知 <button id="clear-notifications">全部清除</button></div>
+    <div id="notification-list"></div>
+  </aside>
+
+  <!-- 右键菜单 -->
+  <div id="context-menu" class="hidden"></div>
+
+  <!-- 通知气泡 -->
+  <div id="toasts"></div>
+
+  <!-- 选择框（桌面框选占位，纯装饰） -->
+  <div id="selection-box" class="hidden"></div>
+</main>
+
+<script src="js/icons.js"></script>
+<script src="js/fs.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/vim.js"></script>
+<script src="js/installer.js"></script>
+<script src="js/terminal.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/apps-extra.js"></script>
+<script src="js/harness.js"></script>
+<script src="js/scratch.js"></script>
+<script src="js/store.js"></script>
+<script src="js/vm-bios.js"></script>
+<script src="js/vm.js"></script>
+<script src="js/monaco-boot.js"></script>
+<script src="js/vscode-runtime.js"></script>
+<script src="js/vscode-ext.js"></script>
+<script src="js/vscode.js"></script>
+<script src="js/network.js"></script>
+<script src="js/os.js"></script>
+<script src="js/dock-autohide.js"></script>
+</body>
+</html>
